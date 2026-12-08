@@ -1,13 +1,15 @@
 import { createContext, useCallback, useContext, useReducer } from "react";
 import * as api from "../services/api.js";
 
-// ESTADO GLOBAL da aplicação: a lista de análises e o estado do carregamento.
+// ESTADO GLOBAL da aplicação: a lista de análises, o estado do carregamento
+// e qual análise está selecionada (usada pela aba "Resultado").
 // Qualquer componente dentro de <AnalisesProvider> lê e altera este estado com useAnalises().
 
 const estadoInicial = {
   itens: [],          // as análises vindas da API
   status: "ocioso",   // "ocioso" | "carregando" | "pronto" | "erro"
-  erro: ""            // mensagem do último erro de carregamento
+  erro: "",           // mensagem do último erro de carregamento
+  ultimoId: null      // id (texto) da última análise criada ou visualizada
 };
 
 // O reducer descreve, em um só lugar, TODAS as formas de o estado mudar.
@@ -16,17 +18,23 @@ function reducer(estado, acao) {
     case "CARREGANDO":
       return { ...estado, status: "carregando", erro: "" };
     case "CARREGADO":
-      return { itens: acao.itens, status: "pronto", erro: "" };
+      return { ...estado, itens: acao.itens, status: "pronto", erro: "" };
     case "FALHOU":
       return { ...estado, status: "erro", erro: acao.mensagem };
     case "ADICIONADO":
-      return { ...estado, itens: [acao.item, ...estado.itens] };
+      return { ...estado, itens: [acao.item, ...estado.itens], ultimoId: String(acao.item.id) };
     case "ATUALIZADO":
       return { ...estado, itens: estado.itens.map((i) => (i.id === acao.item.id ? acao.item : i)) };
     case "REMOVIDO":
-      return { ...estado, itens: estado.itens.filter((i) => i.id !== acao.id) };
+      return {
+        ...estado,
+        itens: estado.itens.filter((i) => i.id !== acao.id),
+        ultimoId: estado.ultimoId === String(acao.id) ? null : estado.ultimoId
+      };
     case "LIMPO":
-      return { ...estado, itens: [] };
+      return { ...estado, itens: [], ultimoId: null };
+    case "SELECIONADA":
+      return { ...estado, ultimoId: String(acao.id) };
     default:
       return estado;
   }
@@ -76,7 +84,10 @@ export function AnalisesProvider({ children }) {
     }
   }, [estado.itens, carregar]);
 
-  const valor = { ...estado, carregar, criar, atualizar, excluir, limpar };
+  // Marca qual análise a aba "Resultado" deve mostrar.
+  const selecionar = useCallback((id) => dispatch({ tipo: "SELECIONADA", id }), []);
+
+  const valor = { ...estado, carregar, criar, atualizar, excluir, limpar, selecionar };
   return <AnalisesContext.Provider value={valor}>{children}</AnalisesContext.Provider>;
 }
 
