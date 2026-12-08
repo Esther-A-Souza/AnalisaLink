@@ -10,7 +10,6 @@ export default function DetalheAnalise({ analise }) {
         <p><strong>Caminho:</strong> {analise.path}</p>
         <p><strong>Data:</strong> {analise.date}</p>
         {analise.atualizadoEm && <p><strong>Atualizada em:</strong> {analise.atualizadoEm}</p>}
-        {analise.observacao && <p><strong>Observação:</strong> {analise.observacao}</p>}
       </article>
 
       <article className="history-item">
