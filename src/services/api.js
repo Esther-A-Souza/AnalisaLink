@@ -43,8 +43,9 @@ export function criarAnalise(dados) {
   return requisicao(URL_API, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(dados) });
 }
 
+// PATCH altera só o que for enviado. Ao enviar a url, a API recalcula pontuação, classificação e sinais.
 export function atualizarAnalise(id, dados) {
-  return requisicao(URL_API + "/" + encodeURIComponent(id), { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(dados) });
+  return requisicao(URL_API + "/" + encodeURIComponent(id), { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify(dados) });
 }
 
 export function excluirAnalise(id) {
