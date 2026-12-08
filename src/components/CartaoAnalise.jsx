@@ -9,7 +9,6 @@ export default function CartaoAnalise({ analise, aoExcluir }) {
       <p><strong>Data:</strong> {analise.date}</p>
       <p><strong>Pontuação:</strong> {analise.score}/100</p>
       <p><strong>Classificação:</strong> {analise.classification}</p>
-      {analise.observacao && <p><strong>Observação:</strong> {analise.observacao}</p>}
       <div className="history-actions">
         <a className="button" href={"#/analises/" + analise.id}>Ver detalhes</a>
         <a className="button" href={"#/analises/" + analise.id + "/editar"}>Editar</a>
