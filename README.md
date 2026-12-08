@@ -26,7 +26,8 @@ A aplicação não determina se um endereço é realmente seguro ou malicioso; o
 - Exibir o histórico de análises com filtro dinâmico por URL ou classificação;
 - Visualizar os detalhes de uma análise, excluir um registro específico ou limpar todo o histórico com confirmação;
 - Alterar uma análise (URL e observação) por meio dos métodos `PUT` e `PATCH` da API;
-- Manter os dados salvos mesmo depois de reiniciar a aplicação.
+- Manter os dados salvos mesmo depois de reiniciar a aplicação;
+- Interface em **React**, com a jornada completa consultar, visualizar, criar, editar e excluir.
 
 ## Regras de análise e pontuação
 
@@ -68,31 +69,42 @@ O projeto usa **SQLite** (relacional) com duas tabelas relacionadas: `analises` 
 
 ## Como executar
 
-Requisito: Node.js **22.13 ou superior** (`node -v`). Não há dependências para instalar.
+Requisito: Node.js **22.13 ou superior** (`node -v`).
 
-1. Na pasta do projeto, crie o banco (opcional, a API também o cria ao iniciar) e ligue a API:
+1. Instale as dependências (React e Vite), uma vez:
    ```bash
-   npm run db:criar
-   npm run db:exemplo   # opcional: insere 3 análises de exemplo
-   npm start
+   npm install
    ```
-   Para demonstrar os estados de carregamento do front-end, use `npm run api`, que adiciona 800 ms de atraso a cada resposta.
-2. Abra `src/tela-inicial.html` com a extensão **Live Server** do VS Code (módulos JavaScript não funcionam abrindo o arquivo diretamente).
+2. Em um terminal, crie o banco (opcional, a API também o cria) e ligue a API:
+   ```bash
+   npm run db:exemplo   # opcional: insere 3 análises de exemplo
+   npm start            # API em http://localhost:3000
+   ```
+   Para demonstrar os estados de carregamento, use `npm run api` (adiciona 800 ms de atraso a cada resposta).
+3. Em outro terminal, ligue a interface:
+   ```bash
+   npm run dev          # aplicação em http://localhost:5173
+   ```
 
-O banco fica em `data/analisalink.db` (gerado automaticamente e ignorado pelo Git). O terminal mostra um aviso `ExperimentalWarning` do módulo `node:sqlite`; é esperado.
+O banco fica em `data/analisalink.db` (gerado automaticamente e ignorado pelo Git). O terminal da API mostra um aviso `ExperimentalWarning` do módulo `node:sqlite`; é esperado.
+
+## Interface (React)
+
+A interface usa componentes reutilizáveis, estado local (`useState`) e global (Context + `useReducer`) e consome a API própria. Como o React organiza componentes e estado, a árvore de componentes e a jornada completa estão em [`docs/etapa-08.md`](docs/etapa-08.md).
 
 ## Testes
 
 - **Automáticos:** `npm test` executa 25 testes da API e do banco (usam outra porta e um banco temporário, sem alterar `data/`).
+- **Interface:** o roteiro de teste da jornada está em `docs/etapa-08.md`.
 - **Manuais:** a coleção `docs/postman/AnalisaLink.postman_collection.json` pode ser importada no Postman ou no Insomnia; os exemplos com `curl` estão em `docs/etapa-06.md` e `docs/etapa-07.md`.
 
 ## Tecnologias utilizadas
 
 ### Cliente (Front-end)
 
-- HTML5 semântico;
-- CSS3 responsivo (Flexbox, CSS Grid e Media Queries);
-- JavaScript modularizado com ES Modules (`analyzer.js`, `api.js` e `main.js`) e `fetch` (`async/await`).
+- **React 19** (componentes, hooks, Context e `useReducer`) com **Vite**;
+- CSS3 responsivo (Flexbox, CSS Grid e Media Queries), o mesmo `style.css` das etapas anteriores;
+- `fetch` com `async/await` para consumir a API (`src/services/api.js`).
 
 ### Servidor e persistência (estado atual)
 
@@ -108,16 +120,9 @@ O banco fica em `data/analisalink.db` (gerado automaticamente e ignorado pelo Gi
 AnalisaLink/
 ├── docs/
 │   ├── evidencias/
-│   │   ├── etapa-03/
-│   │   └── etapa-04/
 │   ├── postman/
 │   │   └── AnalisaLink.postman_collection.json
-│   ├── etapa-02.md
-│   ├── etapa-03.md
-│   ├── etapa-04.md
-│   ├── etapa-05.md
-│   ├── etapa-06.md
-│   ├── etapa-07.md
+│   ├── etapa-02.md ... etapa-08.md
 │   └── proposta.md
 ├── server/
 │   ├── db/
@@ -131,17 +136,23 @@ AnalisaLink/
 │   ├── routes.js
 │   └── server.js
 ├── src/
+│   ├── components/
+│   ├── context/
+│   ├── hooks/
 │   ├── js/
-│   │   ├── analyzer.js
-│   │   ├── api.js
-│   │   └── main.js
-│   ├── historico.html
-│   ├── resultado.html
-│   ├── style.css
-│   └── tela-inicial.html
+│   │   └── analyzer.js
+│   ├── pages/
+│   ├── services/
+│   │   └── api.js
+│   ├── App.jsx
+│   ├── extras.css
+│   ├── main.jsx
+│   └── style.css
 ├── tests/
 │   └── api.test.js
 ├── .gitignore
+├── index.html
 ├── package.json
+├── vite.config.js
 └── README.md
 ```
