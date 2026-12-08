@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useAnalise } from "../hooks/useAnalise.js";
 import { useAnalises } from "../context/AnalisesContext.jsx";
 import { irPara } from "../hooks/useRota.js";
@@ -9,7 +10,12 @@ import BotaoComConfirmacao from "../components/BotaoComConfirmacao.jsx";
 // VISUALIZAR: mostra uma análise e oferece Editar e Excluir.
 export default function PaginaDetalhe({ id }) {
   const { analise, carregando, erro } = useAnalise(id);   // estado local da tela (GET /analises/:id)
-  const { excluir } = useAnalises();                       // estado global
+  const { excluir, selecionar } = useAnalises();           // estado global
+
+  // quando a análise carrega, a aba "Resultado" passa a apontar para ela
+  useEffect(() => {
+    if (analise) selecionar(String(analise.id));
+  }, [analise, selecionar]);
 
   async function aoExcluir() {
     await excluir(id);
