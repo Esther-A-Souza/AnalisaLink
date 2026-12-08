@@ -1,17 +1,18 @@
-// Cabeçalho com o menu. Recebe por props qual seção está ativa.
-const ITENS = [
-  { chave: "inicio", href: "#/", texto: "Início" },
-  { chave: "analises", href: "#/analises", texto: "Histórico" }
-];
 
-export default function Cabecalho({ secao }) {
+export default function Cabecalho({ secao, hrefResultado }) {
+  const itens = [
+    { chave: "inicio", href: "#/", texto: "Início" },
+    { chave: "resultado", href: hrefResultado, texto: "Resultado" },
+    { chave: "analises", href: "#/analises", texto: "Histórico" }
+  ];
+
   return (
     <header>
       <div className="header-content">
         <h1>AnalisaLink</h1>
         <nav aria-label="Navegação">
           <ul className="abas">
-            {ITENS.map((item) => (
+            {itens.map((item) => (
               <li key={item.chave}>
                 <a
                   href={item.href}
