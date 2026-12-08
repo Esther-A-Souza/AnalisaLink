@@ -5,13 +5,13 @@ import Aviso from "../components/Aviso.jsx";
 import EstadoVazio from "../components/EstadoVazio.jsx";
 import FormularioAnalise from "../components/FormularioAnalise.jsx";
 
-// EDITAR: o mesmo formulário da criação, já preenchido com os dados da análise.
+// EDITAR: o mesmo formulário da criação, já preenchido com a URL. Ao salvar, a análise é recalculada.
 export default function PaginaEditar({ id }) {
   const { analise, carregando, erro } = useAnalise(id);
   const { atualizar } = useAnalises();
 
   async function aoEnviar(dados) {
-    await atualizar(id, dados);        // PUT /analises/:id e atualização do estado global
+    await atualizar(id, dados);        // PATCH /analises/:id (a API recalcula) e atualização do estado global
     irPara("/analises/" + id);         // sucesso: volta para o resultado, agora atualizado
   }
 
@@ -37,7 +37,7 @@ export default function PaginaEditar({ id }) {
     <section className="card">
       <h2>Editar análise</h2>
       <FormularioAnalise
-        valoresIniciais={{ url: analise.url, observacao: analise.observacao || "" }}
+        valoresIniciais={{ url: analise.url }}
         rotuloBotao="Salvar alterações"
         rotuloEnviando="Salvando..."
         aoEnviar={aoEnviar}
