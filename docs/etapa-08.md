@@ -19,10 +19,10 @@ A interface (antes HTML e JavaScript puro) foi refeita em **React**, usando o **
 | Tipo | Ferramenta | Onde está neste projeto |
 |---|---|---|
 | **Local** (só um componente precisa) | `useState` | campos do formulário, texto do filtro, "confirmando", "enviando", e `useAnalise` (carregando, erro e dados de **uma** análise) |
-| **Global** (várias telas precisam) | Context + `useReducer` | `AnalisesContext`: a lista de análises, o status (`carregando`, `pronto`, `erro`) e as operações de CRUD |
+| **Global** (várias telas precisam) | Context + `useReducer` | `AnalisesContext`: a lista de análises, o status (`carregando`, `pronto`, `erro`), a **análise selecionada** (usada pela aba Resultado) e as operações de CRUD |
 | **Derivado** (calculado, não guardado) | variável comum | a lista filtrada do histórico e a contagem "Exibindo X de Y" |
 
-**O reducer** (`AnalisesContext.jsx`) concentra todas as formas de o estado global mudar: `CARREGANDO`, `CARREGADO`, `FALHOU`, `ADICIONADO`, `ATUALIZADO`, `REMOVIDO`, `LIMPO`. O fluxo dos dados é **unidirecional**: ação, reducer, novo estado, tela.
+**O reducer** (`AnalisesContext.jsx`) concentra todas as formas de o estado global mudar: `CARREGANDO`, `CARREGADO`, `FALHOU`, `ADICIONADO`, `ATUALIZADO`, `REMOVIDO`, `LIMPO`, `SELECIONADA`. O fluxo dos dados é **unidirecional**: ação, reducer, novo estado, tela.
 
 **Efeitos** (`useEffect`) ligam o componente ao mundo externo: abrir o histórico dispara a consulta à API; `useAnalise` busca uma análise quando o `id` muda.
 
@@ -39,7 +39,7 @@ A interface (antes HTML e JavaScript puro) foi refeita em **React**, usando o **
 ```text
 App                          (escolhe a tela pelo endereço e fornece o estado global)
 ├── AnalisesProvider         (estado global: lista de análises + CRUD)
-├── Cabecalho                (menu)
+├── Cabecalho                (menu com 3 abas: Início, Resultado, Histórico)
 └── tela atual
     ├── PaginaInicio         -> FormularioAnalise (criar)
     ├── PaginaHistorico      -> ListaAnalises -> CartaoAnalise (xN) -> BotaoComConfirmacao
@@ -65,10 +65,20 @@ App                          (escolhe a tela pelo endereço e fornece o estado g
 | **Consultar** | Histórico (`#/analises`) | `GET /analises` | `CARREGADO` preenche a lista; filtro local |
 | **Visualizar** | Detalhe (`#/analises/5`) | `GET /analises/5` | `useAnalise` mostra "Carregando", depois os 3 cartões |
 | **Criar** | Início (`#/`) | `POST /analises` | `ADICIONADO` e redireciona para o detalhe |
-| **Editar** | Edição (`#/analises/5/editar`) | `GET` e `PUT /analises/5` | `ATUALIZADO` e a lista já mostra o novo valor |
+| **Editar** | Edição (`#/analises/5/editar`) | `GET` e `PATCH /analises/5` (só a URL) | a API **recalcula** a análise; `ATUALIZADO` e a lista já mostra o novo valor |
 | **Excluir** | cartão ou detalhe | `DELETE /analises/5` | `REMOVIDO` tira o cartão da tela sem recarregar |
 
 Também há **Limpar histórico**, que exclui todas as análises em paralelo (`Promise.all`).
+
+## Menu com 3 abas
+
+| Aba | Endereço | O que mostra |
+|---|---|---|
+| **Início** | `#/` | formulário para analisar uma URL (criar) |
+| **Resultado** | `#/analises/5` | a **última análise criada ou visualizada**; sem nenhuma, mostra "Nenhuma análise selecionada" com o botão "Analisar uma URL" (`#/resultado`) |
+| **Histórico** | `#/analises` | a lista de análises, com filtro, detalhes, edição e exclusão |
+
+A aba Resultado também fica ativa durante a edição. A análise selecionada é guardada no estado global (`ultimoId` em `AnalisesContext`), e a aba volta a ficar vazia se essa análise for excluída.
 
 ## Estados de carregamento e erros
 
@@ -84,7 +94,7 @@ Também há **Limpar histórico**, que exclui todas as análises em paralelo (`P
 
 ## Formulários
 
-`FormularioAnalise` usa **campos controlados**: o valor de cada campo (`url`, `observacao`) fica no estado do React, e o `onChange` o atualiza a cada tecla. No envio, valida a URL, mostra o erro ou chama `aoEnviar`. O mesmo componente serve para criar e editar: só mudam as props (`valoresIniciais`, textos do botão e `aoEnviar`).
+`FormularioAnalise` usa um **campo controlado**: o valor do campo (`url`) fica no estado do React, e o `onChange` o atualiza a cada tecla. No envio, valida a URL, mostra o erro ou chama `aoEnviar`. O mesmo componente serve para criar e editar: só mudam as props (`valoresIniciais`, textos do botão e `aoEnviar`).
 
 ## Estrutura
 
@@ -122,8 +132,8 @@ npm run dev            # terminal 2: aplicação em http://localhost:5173
 ## Roteiro de teste
 
 1. Abra o **Histórico**: aparece "Carregando histórico..." e depois a lista (ou "O histórico está vazio").
-2. Em **Início**, envie o campo vazio e `exemplo.com`: mensagens de erro. Envie `http://192.168.0.10/login` com uma observação: o botão mostra "Analisando..." e abre o resultado (55/100).
-3. No resultado, clique em **Editar**, mude a observação e salve: o resultado e a lista mostram o novo valor.
+2. Em **Início**, envie o campo vazio e `exemplo.com`: mensagens de erro. Envie `http://192.168.0.10/login`: o botão mostra "Analisando..." e abre o **Resultado** (55/100). Vá ao Histórico e volte à aba **Resultado**: ela mostra a última análise.
+3. No resultado, clique em **Editar**, troque a URL (por exemplo, `http://banco@site-falso.com/conta/verify`) e salve: a análise é recalculada (60/100) e a lista mostra o novo valor.
 4. No **Histórico**, use o filtro (`login`, `suspeita`) e **Excluir** (aparece "Tem certeza?"): o cartão some sem recarregar a página.
 5. Pare a API (Ctrl+C) e abra o Histórico ou envie uma URL: aparece o erro de conexão. Religue a API e clique em **Tentar novamente**.
 
@@ -135,7 +145,7 @@ npm run dev            # terminal 2: aplicação em http://localhost:5173
 | 2. Reutilização | `FormularioAnalise`, `BotaoComConfirmacao`, `Aviso`, `EstadoVazio` (tabela acima) |
 | 3. Comunicação entre componentes | props, callbacks (`aoEnviar`, `aoConfirmar`, `aoExcluir`) e contexto |
 | 4. Gerenciamento de estado | `useState` (local) e `useReducer` + Context (global) em `AnalisesContext.jsx` |
-| 5. Consumo da API própria | `src/services/api.js` (GET, POST, PUT, DELETE) |
+| 5. Consumo da API própria | `src/services/api.js` (GET, POST, PATCH, DELETE) |
 | 6. Estados de carregamento | tabela de estados |
 | 7. Tratamento de erros | `api.js`, `Aviso` e as telas |
 | 8. Formulários | `FormularioAnalise` (campos controlados, validação) |
@@ -146,4 +156,4 @@ npm run dev            # terminal 2: aplicação em http://localhost:5173
 
 - Saíram `src/tela-inicial.html`, `resultado.html`, `historico.html`, `src/js/main.js` e `src/js/api.js` (substituídos pelos componentes React e por `src/services/api.js`).
 - A API e o banco **não mudaram**. O `src/js/analyzer.js` continua sendo usado pelo servidor e agora também pelo formulário.
-- Novo: **editar** uma análise na interface (a API já tinha o `PUT`).
+- Novo: **editar** a URL de uma análise na interface (usa o `PATCH` da API, que recalcula pontuação, classificação e sinais), e a aba **Resultado** que lembra a última análise.
